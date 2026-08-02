@@ -30,9 +30,9 @@ def load_classifier(
     if isinstance(checkpoint, dict):
         state_dict = checkpoint.get("model_state_dict", checkpoint.get("model", checkpoint))
     else:
-        raise ValueError("Classifier checkpoint must contain a state dictionary")
+        raise TypeError("Classifier checkpoint must contain a state dictionary")
     if not isinstance(state_dict, dict):
-        raise ValueError("Classifier checkpoint does not contain a valid state dictionary")
+        raise TypeError("Classifier checkpoint does not contain a valid state dictionary")
     model.load_state_dict(state_dict, strict=True)
     model.eval()
     return model
