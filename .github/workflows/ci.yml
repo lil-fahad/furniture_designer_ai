@@ -8,9 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deterministic-layout:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       PYTHONPATH: ${{ github.workspace }}
     steps:
@@ -19,11 +24,22 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install focused dependencies
+      - name: Install runtime and test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-          python -m pip install numpy pytest ruff
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          python -m pip install \
+            timm \
+            opencv-python-headless \
+            matplotlib \
+            pillow \
+            streamlit \
+            numpy \
+            scikit-learn \
+            segment-anything \
+            pytest \
+            ruff
+          python -m pip check
       - name: Lint developed modules
         run: |
           ruff check \
@@ -33,5 +49,17 @@ jobs:
             src/visualize.py \
             app/streamlit_app.py \
             tests
-      - name: Test deterministic planner
-        run: pytest -q tests/test_plan_layout.py
+      - name: Compile application
+        run: python -m compileall -q src app tests
+      - name: Import runtime modules
+        run: |
+          python - <<'PY'
+          import src.classify_rooms
+          import src.detect_rooms
+          import src.plan_layout
+          import src.visualize
+
+          print("All developed runtime modules imported successfully")
+          PY
+      - name: Test complete suite
+        run: pytest -q tests
