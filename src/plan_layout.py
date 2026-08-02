@@ -44,9 +44,9 @@ def load_layout_model(
         state_dim = int(checkpoint.get("state_dim", state_dim))
         action_dim = int(checkpoint.get("action_dim", action_dim))
     else:
-        raise ValueError("Layout checkpoint must contain a state dictionary or be TorchScript")
+        raise TypeError("Layout checkpoint must contain a state dictionary or be TorchScript")
     if not isinstance(state_dict, dict):
-        raise ValueError("Layout checkpoint does not contain a valid state dictionary")
+        raise TypeError("Layout checkpoint does not contain a valid state dictionary")
 
     model = LayoutPlanner(state_dim=state_dim, action_dim=action_dim)
     model.load_state_dict(state_dict, strict=True)
